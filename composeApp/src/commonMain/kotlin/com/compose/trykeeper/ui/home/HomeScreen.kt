@@ -18,8 +18,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.FilterChip
+import androidx.compose.material.FloatingActionButton
+import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +52,7 @@ import trykeeper.composeapp.generated.resources.ic_product6
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
-fun HomeScreen(listProduct: List<Products>, onClickProduct: (Products) -> Unit = {}) {
+fun HomeScreen(listProduct: List<Products>, onClickProduct: (Products) -> Unit = {}, onViewPedidoDetails: () -> Unit = {}) {
     val colors = getColorsTheme()
     val chipOptions = listOf("Todos", "Azul", "Ramos", "Mariposa", "Brazalete", "Rojo")
     var selectedChip by remember { mutableStateOf("Todos") }
@@ -97,6 +101,16 @@ fun HomeScreen(listProduct: List<Products>, onClickProduct: (Products) -> Unit =
                     }
                 }
 
+            }
+            Column(verticalArrangement = Arrangement.Bottom, modifier = Modifier.fillMaxSize()) {
+                FloatingActionButton(
+                    onClick = onViewPedidoDetails,
+                    backgroundColor = MaterialTheme.colors.primary,
+                    contentColor = Color.White,
+                    modifier = Modifier.padding(16.dp)
+                ) {
+                    Icon(imageVector = Icons.Default.Receipt, contentDescription = "Detalles del Pedido")
+                }
             }
         }
     }

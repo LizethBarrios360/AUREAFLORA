@@ -9,11 +9,64 @@ CREATE TABLE Usuario_Vendedor (
     contrasena TEXT NOT NULL
 );
 
+CREATE TABLE Cliente (
+    id_cliente INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    apellido TEXT NOT NULL,
+    celular TEXT NOT NULL,
+    correo TEXT UNIQUE
+);
+
 CREATE TABLE Producto (
     id_producto INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     nombre TEXT NOT NULL,
     valor REAL NOT NULL,
     id_categoria INTEGER
+);
+
+CREATE TABLE Material (
+    id_material INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    nombre TEXT NOT NULL,
+    tipo TEXT NOT NULL,
+    color TEXT NOT NULL,
+    precio REAL NOT NULL,
+    stock INTEGER NOT NULL
+);
+
+CREATE TABLE Pedido (
+    id_pedido INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    id_cliente INTEGER NOT NULL,
+    id_usuario INTEGER NOT NULL,
+    fecha_creacion TEXT DEFAULT CURRENT_TIMESTAMP,
+    fecha_entrega TEXT,
+    direccion_entrega TEXT,
+    total REAL NOT NULL,
+    estado TEXT DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'En Proceso', 'Entregado')),
+    FOREIGN KEY (id_cliente) REFERENCES Cliente(id_cliente),
+    FOREIGN KEY (id_usuario) REFERENCES Usuario_Vendedor(id_usuario)
+);
+
+CREATE TABLE Detalle_Pedido (
+    id_detalle INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    id_pedido INTEGER NOT NULL,
+    id_producto INTEGER NOT NULL,
+    id_material INTEGER NOT NULL,
+    cantidad INTEGER NOT NULL,
+    subtotal REAL NOT NULL,
+    FOREIGN KEY (id_pedido) REFERENCES Pedido(id_pedido),
+    FOREIGN KEY (id_material) REFERENCES Material(id_material),
+    FOREIGN KEY (id_producto) REFERENCES Producto(id_producto)
+);
+
+CREATE TABLE Facturas (
+    id_factura INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    id_pedido INTEGER NOT NULL,
+    id_cliente INTEGER NOT NULL,
+    fecha_venta TEXT DEFAULT CURRENT_TIMESTAMP,
+    total_factura REAL NOT NULL,
+    nombre_cliente TEXT NOT NULL,
+    FOREIGN KEY (id_pedido) REFERENCES Pedido(id_pedido),
+    FOREIGN KEY (id_cliente) REFERENCES Cliente(id_cliente)
 );
 
 INSERT INTO Producto VALUES
@@ -24,6 +77,12 @@ INSERT INTO Producto VALUES
 (5, 'Broche Caballero', 5000.0, 1),
 (6, 'Ramo 30 Rosas', 30000.0, 2);
 
+INSERT INTO Material VALUES
+(1, 'Cinta', 'Accesorio', 'Rojo', 0.0, 100),
+(2, 'Mariposa', 'Accesorio', 'Dorado', 2000.0, 50),
+(3, 'Birrete', 'Accesorio', 'Negro', 15000.0, 30),
+(4, 'Peluche', 'Accesorio', 'Temporada', 30000.0, 20);
+
 INSERT INTO Usuario_Vendedor VALUES
 (1, 'Aurea', 'Cruz', '1234567890', '0987654321', '001', 'aurea', '1234');
 
@@ -33,6 +92,56 @@ SELECT * FROM Usuario_Vendedor WHERE usuario = ?;
 products:
 SELECT * FROM Producto;
 
+materials:
+SELECT * FROM Material;
+
+pedidos:
+SELECT * FROM Pedido;
+
+detallePedido:
+SELECT * FROM Detalle_Pedido;
+
+selectFactura:
+SELECT * FROM Facturas;
+
 createUser:
 INSERT INTO Usuario_Vendedor (nombre, apellido, cedula, celular, codigo_vendedor, usuario, contrasena)
 VALUES (?, ?, ?, ?, ?, ?, ?);
+
+createClient:
+INSERT INTO Cliente (nombre, apellido, celular, correo)
+VALUES (?, ?, ?, ?);
+
+updateStockMaterial:
+UPDATE Material SET stock = stock - ?
+WHERE id_material = ?;
+
+createPedido:
+INSERT INTO Pedido (id_cliente, id_usuario, fecha_creacion, fecha_entrega, direccion_entrega, total)
+VALUES (?, ?, ?, ?, ?, ?);
+
+createFactura:
+INSERT INTO Facturas (id_pedido, id_cliente, fecha_venta, total_factura, nombre_cliente)
+VALUES (?, ?, ?, ?, ?);
+
+createDetailPedido:
+INSERT INTO Detalle_Pedido (id_pedido, id_material, cantidad, subtotal, id_producto)
+VALUES (?, ?, ?, ?, ?);
+
+deletePedido:
+DELETE FROM Pedido WHERE id_pedido = ?;
+
+deleteDetailPedido:
+DELETE FROM Detalle_Pedido WHERE id_pedido = ?;
+
+deleteFactura:
+DELETE FROM Facturas WHERE id_pedido = ?;
+
+selectLastIdClient:
+SELECT MAX(id_cliente), nombre FROM Cliente;
+
+selectLastIdPedido:
+SELECT MAX(id_pedido) FROM Pedido;
+
+selectIdUser:
+SELECT id_usuario FROM Usuario_Vendedor WHERE usuario = ?;
